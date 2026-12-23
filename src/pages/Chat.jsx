@@ -20,6 +20,7 @@ export default function Chat() {
   } = useChatStore();
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(true);
 
   useEffect(() => {
     fetchConversations();
@@ -43,13 +44,27 @@ export default function Chat() {
   }, [user._id]);
 
   return (
-    <div className="h-screen flex overflow-hidden">
-      <Sidebar onOpenSearch={() => setSearchOpen(true)} />
-      <ChatWindow />
+    <div className="h-[100dvh] flex overflow-hidden">
+      {/* Sidebar: mobile par tabhi dikhega jab showSidebar true ho */}
+      <div className={`${showSidebar ? "flex" : "hidden"} md:flex w-full md:w-80 shrink-0 h-full`}>
+        <Sidebar
+          onOpenSearch={() => setSearchOpen(true)}
+          onSelectChat={() => setShowSidebar(false)}
+        />
+      </div>
+
+      {/* ChatWindow: mobile par tabhi dikhega jab showSidebar false ho */}
+      <div className={`${showSidebar ? "hidden" : "flex"} md:flex flex-1 h-full min-w-0`}>
+        <ChatWindow onBack={() => setShowSidebar(true)} />
+      </div>
+
       {searchOpen && (
         <UserSearchModal
           onClose={() => setSearchOpen(false)}
-          onSelectUser={(id) => startDirectChat(id)}
+          onSelectUser={async (id) => {
+            await startDirectChat(id);
+            setShowSidebar(false);
+          }}
         />
       )}
     </div>
