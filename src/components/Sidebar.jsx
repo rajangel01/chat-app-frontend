@@ -2,7 +2,7 @@ import { MessageSquarePlus, LogOut } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
 
-export default function Sidebar({ onOpenSearch }) {
+export default function Sidebar({ onOpenSearch, onSelectChat }) {
   const { user, logout } = useAuthStore();
   const { conversations, activeConversation, selectConversation, onlineUsers } = useChatStore();
 
@@ -15,8 +15,13 @@ export default function Sidebar({ onOpenSearch }) {
     };
   };
 
+  const handleOpenChat = (conv) => {
+    selectConversation(conv);
+    onSelectChat?.();
+  };
+
   return (
-    <aside className="w-80 border-r bg-white flex flex-col h-full">
+    <aside className="w-full border-r bg-white flex flex-col h-full">
       <div className="p-4 border-b flex items-center justify-between">
         <div>
           <h1 className="font-bold text-gray-900">{user.fullName}</h1>
@@ -47,7 +52,8 @@ export default function Sidebar({ onOpenSearch }) {
           return (
             <button
               key={conv._id}
-              onClick={() => selectConversation(conv)}
+              type="button"
+              onClick={() => handleOpenChat(conv)}
               className={`w-full text-left p-3.5 hover:bg-gray-50 flex items-center justify-between ${
                 isSelected ? "bg-indigo-50" : ""
               }`}
