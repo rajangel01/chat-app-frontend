@@ -6,8 +6,14 @@ import { getSocket } from "../services/socket";
 
 export default function ChatWindow() {
   const { user } = useAuthStore();
-  const { activeConversation, messages, hasMore, loadOlderMessages, onlineUsers, typingUsers } =
-    useChatStore();
+  const {
+    activeConversation,
+    messages,
+    hasMore,
+    loadOlderMessages,
+    onlineUsers,
+    typingUsers,
+  } = useChatStore();
 
   const [text, setText] = useState("");
   const bottomRef = useRef(null);
@@ -16,10 +22,14 @@ export default function ChatWindow() {
   useEffect(() => {
     if (!activeConversation) return;
     const socket = getSocket();
-    socket?.emit("join_conversation", { conversationId: activeConversation._id });
+    socket?.emit("join_conversation", {
+      conversationId: activeConversation._id,
+    });
 
     return () => {
-      socket?.emit("leave_conversation", { conversationId: activeConversation._id });
+      socket?.emit("leave_conversation", {
+        conversationId: activeConversation._id,
+      });
     };
   }, [activeConversation?._id]);
 
@@ -47,7 +57,9 @@ export default function ChatWindow() {
       ? activeConversation.participants?.find((p) => p._id !== user._id)
       : null;
   const headerTitle =
-    activeConversation.type === "group" ? activeConversation.name : other?.fullName;
+    activeConversation.type === "group"
+      ? activeConversation.name
+      : other?.fullName;
   const isOnline = other ? onlineUsers.has(other._id) : false;
   const activeTypers = typingUsers[activeConversation._id];
   const isSomeoneTyping = activeTypers && activeTypers.size > 0;
@@ -78,7 +90,7 @@ export default function ChatWindow() {
       },
       (ack) => {
         if (!ack?.ok) console.error("Send failed:", ack?.error);
-      }
+      },
     );
 
     socket?.emit("typing_stop", { conversationId: activeConversation._id });
@@ -90,14 +102,22 @@ export default function ChatWindow() {
       <header className="px-5 py-3.5 bg-white border-b flex items-center justify-between">
         <div>
           <h2 className="font-semibold text-gray-900">{headerTitle}</h2>
-          <p className="text-xs text-gray-500">
+          <p
+            className={`text-xs ${
+              isSomeoneTyping
+                ? "text-emerald-600 font-medium animate-pulse"
+                : isOnline
+                  ? "text-emerald-600"
+                  : "text-gray-500"
+            }`}
+          >
             {isSomeoneTyping
-              ? "Typing..."
+              ? "typing..."
               : activeConversation.type === "direct"
-              ? isOnline
-                ? "Online"
-                : "Offline"
-              : `${activeConversation.participants?.length || 0} members`}
+                ? isOnline
+                  ? "Online"
+                  : "Offline"
+                : `${activeConversation.participants?.length || 0} members`}
           </p>
         </div>
       </header>
@@ -117,7 +137,10 @@ export default function ChatWindow() {
         {messages.map((msg) => {
           const isOwn = msg.senderId?._id === user._id;
           return (
-            <div key={msg._id} className={`flex ${isOwn ? "justify-end" : "justify-start"}`}>
+            <div
+              key={msg._id}
+              className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
+            >
               <div
                 className={`max-w-md px-3.5 py-2 rounded-2xl text-sm shadow-sm ${
                   isOwn
@@ -150,7 +173,10 @@ export default function ChatWindow() {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={handleSend} className="p-3 bg-white border-t flex items-center gap-2">
+      <form
+        onSubmit={handleSend}
+        className="p-3 bg-white border-t flex items-center gap-2"
+      >
         <input
           value={text}
           onChange={(e) => handleTyping(e.target.value)}
