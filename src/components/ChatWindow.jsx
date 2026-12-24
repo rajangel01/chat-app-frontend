@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
 import { useAuthStore } from "../store/useAuthStore";
 import { useChatStore } from "../store/useChatStore";
 import { getSocket } from "../services/socket";
+import { Send, ArrowLeft } from "lucide-react";
 
-export default function ChatWindow() {
+export default function ChatWindow({ onBack }) {
   const { user } = useAuthStore();
   const {
     activeConversation,
@@ -99,7 +99,15 @@ export default function ChatWindow() {
 
   return (
     <main className="flex-1 flex flex-col bg-gray-50 h-full">
-      <header className="px-5 py-3.5 bg-white border-b flex items-center justify-between">
+      <header className="px-4 py-3.5 bg-white border-b flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="md:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-gray-100 text-gray-700"
+          title="Back to chats"
+        >
+          <ArrowLeft size={20} />
+        </button>
         <div>
           <h2 className="font-semibold text-gray-900">{headerTitle}</h2>
           <p
@@ -107,17 +115,17 @@ export default function ChatWindow() {
               isSomeoneTyping
                 ? "text-emerald-600 font-medium animate-pulse"
                 : isOnline
-                  ? "text-emerald-600"
-                  : "text-gray-500"
+                ? "text-emerald-600"
+                : "text-gray-500"
             }`}
           >
             {isSomeoneTyping
               ? "typing..."
               : activeConversation.type === "direct"
-                ? isOnline
-                  ? "Online"
-                  : "Offline"
-                : `${activeConversation.participants?.length || 0} members`}
+              ? isOnline
+                ? "Online"
+                : "Offline"
+              : `${activeConversation.participants?.length || 0} members`}
           </p>
         </div>
       </header>
