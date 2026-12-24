@@ -15,6 +15,8 @@ export const useChatStore = create((set, get) => ({
     set({ conversations: data.conversations });
   },
 
+  clearActiveConversation: () => set({ activeConversation: null }),
+
   selectConversation: async (conv) => {
     set({ activeConversation: conv, messages: [], hasMore: false, nextCursor: null });
     const { data } = await api.get(`/messages/${conv._id}?limit=30`);

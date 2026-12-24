@@ -9,6 +9,8 @@ import { connectSocket, disconnectSocket } from "../services/socket";
 export default function Chat() {
   const user = useAuthStore((s) => s.user);
   const {
+    activeConversation,
+    clearActiveConversation,
     fetchConversations,
     startDirectChat,
     appendMessage,
@@ -45,26 +47,20 @@ export default function Chat() {
 
   return (
     <div className="h-[100dvh] flex overflow-hidden">
-      {/* Sidebar: mobile par tabhi dikhega jab showSidebar true ho */}
-      <div className={`${showSidebar ? "flex" : "hidden"} md:flex w-full md:w-80 shrink-0 h-full`}>
-        <Sidebar
-          onOpenSearch={() => setSearchOpen(true)}
-          onSelectChat={() => setShowSidebar(false)}
-        />
+      {/* Mobile par jab koi chat selected NAHI hai tab Sidebar dikhega */}
+      <div className={`${activeConversation ? "hidden" : "flex"} md:flex w-full md:w-80 shrink-0 h-full`}>
+        <Sidebar onOpenSearch={() => setSearchOpen(true)} />
       </div>
 
-      {/* ChatWindow: mobile par tabhi dikhega jab showSidebar false ho */}
-      <div className={`${showSidebar ? "hidden" : "flex"} md:flex flex-1 h-full min-w-0`}>
-        <ChatWindow onBack={() => setShowSidebar(true)} />
+      {/* Mobile par jab koi chat selected HAI tab ChatWindow dikhega */}
+      <div className={`${activeConversation ? "flex" : "hidden"} md:flex flex-1 h-full min-w-0`}>
+        <ChatWindow onBack={clearActiveConversation} />
       </div>
 
       {searchOpen && (
         <UserSearchModal
           onClose={() => setSearchOpen(false)}
-          onSelectUser={async (id) => {
-            await startDirectChat(id);
-            setShowSidebar(false);
-          }}
+          onSelectUser={(id) => startDirectChat(id)}
         />
       )}
     </div>
