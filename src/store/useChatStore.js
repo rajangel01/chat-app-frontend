@@ -58,11 +58,34 @@ export const useChatStore = create((set, get) => ({
     await get().selectConversation(conv);
   },
 
-  appendMessage: (message) =>
+  addOptimisticMessage: (tempMsg) =>
+    set((state) => ({
+      messages: [...state.messages, tempMsg],
+    })),
+
+  appendMessage: (msg) =>
     set((state) => {
-      if (state.activeConversation?._id !== message.conversationId) return state;
-      if (state.messages.some((m) => m._id === message._id)) return state;
-      return { messages: [...state.messages, message] };
+      // Agar active conversation ka message nahi hai to ignore karein
+      if (state.activeConversation?._id !== msg.conversationId) return state;
+
+      // Check karein ki kya yeh hamara hi temporary message hai
+      const tempIndex = state.messages.findIndex(
+        (m) =>
+          m.isOptimistic &&
+          m.content === msg.content &&
+          (m.sender?._id || m.sender) === (msg.sender?._id || msg.sender)
+      );
+
+      if (tempIndex !== -1) {
+        const updated = [...state.messages];
+        updated[tempIndex] = msg; // Temp message ko real DB message se replace kar dein
+        return { messages: updated };
+      }
+
+      // Duplicate check (safety ke liye)
+      if (state.messages.some((m) => m._id === msg._id)) return state;
+
+      return { messages: [...state.messages, msg] };
     }),
 
   updateConversationPreview: ({ conversationId, lastMessage, lastMessageAt }, currentUserId) =>
